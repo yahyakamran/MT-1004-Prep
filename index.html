@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MT-1004 Watch Order</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--bg:#f4f6fa;--panel:#ffffff;--ink:#14192b;--mute:#56607a;--line:#dde2ee;--accent:#2f4fd1;--accent-ink:#ffffff;
+--watch:#2f4fd1;--watch-bg:#e6ebfc;--read:#0b7a75;--read-bg:#dcf3f1;--practice:#a35a00;--practice-bg:#fdecd2;--skim:#6b3fb5;--skim-bg:#eee6fa;--opt:#5b6478;--opt-bg:#e8ebf2;
+--head:'Space Grotesk','Segoe UI',system-ui,sans-serif;--text:'Inter','Segoe UI',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1320;--panel:#171c2e;--ink:#e8ecf8;--mute:#9aa4c0;--line:#2a3150;--accent:#8ea2ff;--accent-ink:#0f1320;
+--watch:#9db0ff;--watch-bg:#232d5c;--read:#5fd3cb;--read-bg:#12383a;--practice:#f4b860;--practice-bg:#40300f;--skim:#c3a4f5;--skim-bg:#33244f;--opt:#a3adc6;--opt-bg:#262d45;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--text);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:880px;margin:0 auto;padding-block:32px 80px}
+h1{font:700 clamp(28px,5vw,40px)/1.1 var(--head);margin:0 0 10px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0}
+.stat b{display:block;font:700 22px var(--head);font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:13px}
+.how-to{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 20px}
+.how-to h2{font:600 14px var(--head);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--mute)}
+.how-to ol{margin:0;padding-left:20px} .how-to li{margin:4px 0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:22px}
+.bar .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.prog{flex:1 1 220px;min-width:0}
+.prog .t{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.track{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:4px}
+.fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+.tog{font:500 13px var(--text);display:flex;gap:8px;align-items:center;color:var(--ink);cursor:pointer}
+.weeks{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.weeks a{font:500 12px var(--text);text-decoration:none;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:2px 7px;min-width:26px;text-align:center}
+.weeks a:hover,.weeks a:focus-visible{color:var(--accent);border-color:var(--accent)}
+.week{margin:0 0 34px}
+.week>header{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;scroll-margin-top:120px}
+.wn{font:700 12px var(--head);letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:5px 9px;white-space:nowrap;margin-top:4px}
+.week h2{font:700 21px/1.25 var(--head);margin:0;text-wrap:balance}
+.outline{color:var(--mute);margin:4px 0 0;font-size:14px}
+.week ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;border-left:2px solid var(--line);padding-left:14px;margin-left:8px}
+.item{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.item .body{min-width:0;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--mute)}
+.badge{font:600 11px var(--text);letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:2px 7px}
+.b-watch{background:var(--watch-bg);color:var(--watch)}.b-read{background:var(--read-bg);color:var(--read)}.b-practice{background:var(--practice-bg);color:var(--practice)}.b-skim{background:var(--skim-bg);color:var(--skim)}.b-optional{background:var(--opt-bg);color:var(--opt)}
+.item h3{font:600 16px/1.35 var(--head);margin:4px 0 2px;overflow-wrap:anywhere}
+.how{margin:0;font-weight:600} .why{margin:2px 0 0;color:var(--mute);font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lnk{font:500 12.5px var(--text);color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:3px 9px}
+.lnk:hover,.lnk:focus-visible{border-color:var(--accent);background:var(--watch-bg)}
+.chk{position:relative;flex:none;width:22px;height:22px;margin-top:2px;cursor:pointer}
+.chk input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.chk span{position:absolute;inset:0;border:2px solid var(--mute);border-radius:6px;background:transparent;transition:.15s}
+.chk input:checked+span{background:var(--accent);border-color:var(--accent)}
+.chk input:checked+span::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.chk input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.item.done{opacity:.6} .item.done h3{text-decoration:line-through}
+body.hide-opt .item[data-req="0"]{display:none}
+.foot{color:var(--mute);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+<h1>MT-1004 Watch Order</h1>
+<p class="lead">A single ordered playlist built from MIT 18.06SC (your playlist) plus short add-ons that fill the gaps in your course outline. Follow it top to bottom, one week at a time. Your progress is saved in this browser.</p>
+<div class="stats">
+<div class="stat"><b>25</b><span>Strang lectures left (about 50 min each)</span></div>
+<div class="stat"><b>63</b><span>required steps in 16 weeks</span></div>
+<div class="stat"><b>3</b><span>Strang lectures already done</span></div>
+</div>
+<div class="how-to"><h2>How to use each week</h2><ol>
+<li>Do the Watch items in the listed order. Skim and Optional items are marked, so you can skip them when short on time.</li>
+<li>Right after a lecture, open the matching Lay sections: Practice Problems first, then odd computation exercises, then the true/false block, then two proof-style exercises. Do the [M] exercises in Python.</li>
+<li>Check the box when done. Use the toggle to hide optional items.</li></ol></div>
+<div class="bar"><div class="row"><div class="prog"><div class="t" id="ptext">0 of 63 required steps done</div><div class="track"><div class="fill" id="pfill"></div></div></div>
+<label class="tog"><input type="checkbox" id="hideopt"> Hide optional items</label></div>
+<nav class="weeks" aria-label="Jump to week"><a href="#w1">1</a><a href="#w2">2</a><a href="#w3">3</a><a href="#w4">4</a><a href="#w5">5</a><a href="#w6">6</a><a href="#w7">7</a><a href="#w8">8</a><a href="#w9">9</a><a href="#w10">10</a><a href="#w11">11</a><a href="#w12">12</a><a href="#w13">13</a><a href="#w14">14</a><a href="#w15">15</a><a href="#w16">16</a></nav></div>
+<section class="week" id="w1"><header><div class="wn">Week 1</div><div><h2>Linear systems and row reduction</h2><p class="outline">System of linear equations, graphical solution, row operations, REF and RREF, consistent and inconsistent systems, parametric form, applications.</p></div></header><ol><li class="item k-watch" data-id="i1" data-req="1">
+ <label class="chk"><input type="checkbox" id="c1" checked aria-label="Mark done: Strang 18.06SC Lecture 1"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 1</span></div>
+  <h3>The Geometry of Linear Equations</h3>
+  <p class="how">Full lecture, about 50 min</p>
+  <p class="why">Row picture and column picture of Ax = b.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+The+Geometry+of+Linear+Equations" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i2" data-req="1">
+ <label class="chk"><input type="checkbox" id="c2" checked aria-label="Mark done: Strang 18.06SC Lecture 2"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 2</span></div>
+  <h3>Elimination with Matrices</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Row operations as matrices.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Elimination+with+Matrices" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i3" data-req="1">
+ <label class="chk"><input type="checkbox" id="c3" checked aria-label="Mark done: Strang 18.06SC Lecture 3"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 3</span></div>
+  <h3>Multiplication and Inverse Matrices</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">You finished this one.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Multiplication+and+Inverse+Matrices" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-optional" data-id="i4" data-req="0">
+ <label class="chk"><input type="checkbox" id="c4"  aria-label="Mark done: Strang 18.06SC Lecture 4"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-optional">Optional</span><span class="src">Strang 18.06SC · Lecture 4</span></div>
+  <h3>Factorization into A = LU</h3>
+  <p class="how">Skim at 1.5x, or skip</p>
+  <p class="why">LU is not in your outline. It helps you think in factorizations before QR and SVD.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Factorization+into+A+%3D+LU" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-practice" data-id="i5" data-req="1">
+ <label class="chk"><input type="checkbox" id="c5"  aria-label="Mark done: Lay (your book) Sections 1.1, 1.2, 1.5"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 1.1, 1.2, 1.5</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Read each section, do its Practice Problems, then odd computation exercises and the true/false block</p>
+  <p class="why">Row reduce to echelon and reduced echelon form, decide consistency, write solutions in parametric vector form.</p>
+  
+ </div></li><li class="item k-optional" data-id="i6" data-req="0">
+ <label class="chk"><input type="checkbox" id="c6"  aria-label="Mark done: Lay (your book) Sections 1.6, 1.10"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-optional">Optional</span><span class="src">Lay (your book) · Sections 1.6, 1.10</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Read the examples only (network flow, balancing equations, loop currents); do two [M] exercises in Python</p>
+  <p class="why">Your outline lists applications of linear systems.</p>
+  
+ </div></li><li class="item k-optional" data-id="i7" data-req="0">
+ <label class="chk"><input type="checkbox" id="c7"  aria-label="Mark done: Strang 18.06SC Lecture 12"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-optional">Optional</span><span class="src">Strang 18.06SC · Lecture 12</span></div>
+  <h3>Graphs, Networks, Incidence Matrices</h3>
+  <p class="how">Watch only if you want more network-flow applications</p>
+  <p class="why">Extra applications; not required.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Graphs%2C+Networks%2C+Incidence+Matrices" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li></ol></section><section class="week" id="w2"><header><div class="wn">Week 2</div><div><h2>Span, homogeneous systems, complete solutions</h2><p class="outline">Linear combinations and span, homogeneous systems, solution via span, comparing homogeneous and non-homogeneous solution sets.</p></div></header><ol><li class="item k-watch" data-id="i8" data-req="1">
+ <label class="chk"><input type="checkbox" id="c8"  aria-label="Mark done: Strang 18.06SC Lecture 5"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 5</span></div>
+  <h3>Transposes, Permutations, Vector Spaces</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">First look at vector spaces and subspaces.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Transposes%2C+Permutations%2C+Vector+Spaces" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i9" data-req="1">
+ <label class="chk"><input type="checkbox" id="c9"  aria-label="Mark done: Strang 18.06SC Lecture 6"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 6</span></div>
+  <h3>Column Space and Nullspace</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Span, column space and null space in one lecture.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Column+Space+and+Nullspace" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i10" data-req="1">
+ <label class="chk"><input type="checkbox" id="c10"  aria-label="Mark done: Strang 18.06SC Lecture 7"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 7</span></div>
+  <h3>Solving Ax = 0: Pivot Variables, Special Solutions</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">The homogeneous solution set as a span.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Solving+Ax+%3D+0%3A+Pivot+Variables%2C+Special+Solutions" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i11" data-req="1">
+ <label class="chk"><input type="checkbox" id="c11"  aria-label="Mark done: Strang 18.06SC Lecture 8"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 8</span></div>
+  <h3>Solving Ax = b: Row Reduced Form R</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Particular solution plus null-space solutions: exactly your week-2 comparison.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Solving+Ax+%3D+b%3A+Row+Reduced+Form+R" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-practice" data-id="i12" data-req="1">
+ <label class="chk"><input type="checkbox" id="c12"  aria-label="Mark done: Lay (your book) Sections 1.3, 1.4, 1.5"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 1.3, 1.4, 1.5</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Practice Problems, odd computation exercises, true/false blocks, two proof-style exercises</p>
+  <p class="why">Span questions (is b in Span{v1, v2}?), Ax = b existence, solution sets of Ax = 0 versus Ax = b.</p>
+  
+ </div></li></ol></section><section class="week" id="w3"><header><div class="wn">Week 3</div><div><h2>Independence, bases, dimension, four subspaces</h2><p class="outline">Linear dependence and independence, bases of R^n, vector spaces, subspaces, four fundamental subspaces, dimension and rank.</p></div></header><ol><li class="item k-watch" data-id="i13" data-req="1">
+ <label class="chk"><input type="checkbox" id="c13"  aria-label="Mark done: Strang 18.06SC Lecture 9"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 9</span></div>
+  <h3>Independence, Basis and Dimension</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Core definitions for the quizzes.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Independence%2C+Basis+and+Dimension" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i14" data-req="1">
+ <label class="chk"><input type="checkbox" id="c14"  aria-label="Mark done: Strang 18.06SC Lecture 10"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 10</span></div>
+  <h3>The Four Fundamental Subspaces</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Rank, nullity and the four subspaces together.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+The+Four+Fundamental+Subspaces" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-practice" data-id="i15" data-req="1">
+ <label class="chk"><input type="checkbox" id="c15"  aria-label="Mark done: Lay (your book) Sections 1.7, 2.8, 2.9, 4.1, 4.3, 4.5, 4.6"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 1.7, 2.8, 2.9, 4.1, 4.3, 4.5, 4.6</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Read in that order. Do all true/false blocks; they are the main quiz material here</p>
+  <p class="why">Independence tests, bases for Nul A and Col A, dimension, rank theorem.</p>
+  
+ </div></li><li class="item k-optional" data-id="i16" data-req="0">
+ <label class="chk"><input type="checkbox" id="c16"  aria-label="Mark done: Axler, Linear Algebra Done Right Chapters 1-2"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-optional">Optional</span><span class="src">Axler, Linear Algebra Done Right · Chapters 1-2</span></div>
+  <h3>Fields and vector spaces</h3>
+  <p class="how">Read 1A-1C and 2A-2B in the free book</p>
+  <p class="why">Gives the formal definition of a field that your outline names and Lay skips.</p>
+  <div class="links"><a class="lnk" href="https://linear.axler.net/LADR4e.pdf" target="_blank" rel="noopener">Free book (PDF)</a></div>
+ </div></li></ol></section><section class="week" id="w4"><header><div class="wn">Week 4</div><div><h2>Coordinates, change of basis, linear transformations</h2><p class="outline">Rank, nullity, coordinate systems, change of basis, intro to linear transformations, matrix of a transformation of R^n.</p></div></header><ol><li class="item k-watch" data-id="i17" data-req="1">
+ <label class="chk"><input type="checkbox" id="c17"  aria-label="Mark done: Strang 18.06SC Lecture 30"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 30</span></div>
+  <h3>Linear Transformations and their Matrices</h3>
+  <p class="how">Full lecture. Out of Strang&#x27;s order on purpose</p>
+  <p class="why">Matrix of a transformation relative to a basis.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Linear+Transformations+and+their+Matrices" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i18" data-req="1">
+ <label class="chk"><input type="checkbox" id="c18"  aria-label="Mark done: Strang 18.06SC Lecture 31"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 31</span></div>
+  <h3>Change of Basis; Image Compression</h3>
+  <p class="how">Full lecture; the image-compression ending uses SVD, so rewatch it in week 14</p>
+  <p class="why">Change-of-basis matrices.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Change+of+Basis%3B+Image+Compression" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-practice" data-id="i19" data-req="1">
+ <label class="chk"><input type="checkbox" id="c19"  aria-label="Mark done: Lay (your book) Sections 1.8, 1.9, 4.4, 4.6, 4.7"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 1.8, 1.9, 4.4, 4.6, 4.7</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Practice Problems, B-coordinates, change-of-coordinates matrices, standard matrix of T</p>
+  <p class="why">Standard matrix of a transformation, coordinate vectors, change of basis between two bases of R^2 and R^3.</p>
+  
+ </div></li></ol></section><section class="week" id="w5"><header><div class="wn">Week 5</div><div><h2>Kernel, range, one-to-one, onto, isomorphism</h2><p class="outline">Kernel and range, one-to-one and onto maps, isomorphism, P_n(x) and M_nxn.</p></div></header><ol><li class="item k-watch" data-id="i20" data-req="1">
+ <label class="chk"><input type="checkbox" id="c20"  aria-label="Mark done: Strang 18.06SC Lecture 11"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 11</span></div>
+  <h3>Matrix Spaces; Rank 1; Small World Graphs</h3>
+  <p class="how">Full lecture; treat the small-world part as enrichment</p>
+  <p class="why">Matrices as a vector space, rank-1 matrices.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Matrix+Spaces%3B+Rank+1%3B+Small+World+Graphs" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-read" data-id="i21" data-req="1">
+ <label class="chk"><input type="checkbox" id="c21"  aria-label="Mark done: Axler, Linear Algebra Done Right Chapter 3"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-read">Read</span><span class="src">Axler, Linear Algebra Done Right · Chapter 3</span></div>
+  <h3>Null spaces, ranges, isomorphic spaces (3B, 3D)</h3>
+  <p class="how">Read 3B and 3D, about 15 pages</p>
+  <p class="why">Strang does not formalize one-to-one, onto and isomorphism. Axler does, cleanly.</p>
+  <div class="links"><a class="lnk" href="https://linear.axler.net/LADR4e.pdf" target="_blank" rel="noopener">Free book (PDF)</a></div>
+ </div></li><li class="item k-practice" data-id="i22" data-req="1">
+ <label class="chk"><input type="checkbox" id="c22"  aria-label="Mark done: Lay (your book) Sections 1.9, 4.2, 4.4, 4.5"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 1.9, 4.2, 4.4, 4.5</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Kernel and range in 4.2, isomorphism in 4.4, one-to-one and onto in 1.9. Do the proof exercises with P_n and M_nxn</p>
+  <p class="why">Prove a map is linear, find kernel and range, decide one-to-one and onto.</p>
+  
+ </div></li></ol></section><section class="week" id="w6"><header><div class="wn">Week 6</div><div><h2>2D and 3D geometric transformations (Sessional I)</h2><p class="outline">Rotation, scaling, reflection, shear, projection in 2D and 3D. Sessional I.</p></div></header><ol><li class="item k-watch" data-id="i23" data-req="1">
+ <label class="chk"><input type="checkbox" id="c23"  aria-label="Mark done: UCSD CSE167 Lecture 3"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">UCSD CSE167 · Lecture 3</span></div>
+  <h3>Transformations 1</h3>
+  <p class="how">Full lecture: 2D transformations, composing them, 3D rotations</p>
+  <p class="why">Strang does not teach reflection, shear or composite transformations.</p>
+  <div class="links"><a class="lnk" href="https://cseweb.ucsd.edu/~viscomp/classes/cse167/wi24/onlinelectures.html" target="_blank" rel="noopener">Lecture list and videos</a></div>
+ </div></li><li class="item k-practice" data-id="i24" data-req="1">
+ <label class="chk"><input type="checkbox" id="c24"  aria-label="Mark done: Lay (your book) Sections 1.8, 1.9, 2.7"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 1.8, 1.9, 2.7</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">In 2.7 do the 2D composite-transformation exercises with homogeneous coordinates</p>
+  <p class="why">Standard matrices for rotation, scaling, reflection, shear and projection.</p>
+  
+ </div></li><li class="item k-practice" data-id="i25" data-req="1">
+ <label class="chk"><input type="checkbox" id="c25"  aria-label="Mark done: Checkpoint Sessional I"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Checkpoint · Sessional I</span></div>
+  <h3>Revision for weeks 1-5</h3>
+  <p class="how">Chapter 1, 2.8-2.9 and 4.1-4.7 true/false blocks, then the chapter 1 and 4 Supplementary Exercises</p>
+  <p class="why">Odd-numbered answers are at the back of Lay (A17 onward), so you can self-mark.</p>
+  
+ </div></li></ol></section><section class="week" id="w7"><header><div class="wn">Week 7</div><div><h2>Homogeneous coordinates, perspective, determinants, first eigenvalues</h2><p class="outline">Homogeneous coordinates, affine transformations, perspective projection, determinants and their geometry, intro to eigenvalues and eigenvectors.</p></div></header><ol><li class="item k-watch" data-id="i26" data-req="1">
+ <label class="chk"><input type="checkbox" id="c26"  aria-label="Mark done: UCSD CSE167 Lecture 4"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">UCSD CSE167 · Lecture 4</span></div>
+  <h3>Transformations 2</h3>
+  <p class="how">Watch homogeneous coordinates; skim normals and gluLookAt</p>
+  <p class="why">Homogeneous coordinates turn translation into a matrix.</p>
+  <div class="links"><a class="lnk" href="https://cseweb.ucsd.edu/~viscomp/classes/cse167/wi24/onlinelectures.html" target="_blank" rel="noopener">Lecture list and videos</a></div>
+ </div></li><li class="item k-watch" data-id="i27" data-req="1">
+ <label class="chk"><input type="checkbox" id="c27"  aria-label="Mark done: UCSD CSE167 Lecture 5"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">UCSD CSE167 · Lecture 5</span></div>
+  <h3>Viewing</h3>
+  <p class="how">Watch orthographic and perspective projection; skip the gluPerspective code</p>
+  <p class="why">Perspective projection is named in your outline.</p>
+  <div class="links"><a class="lnk" href="https://cseweb.ucsd.edu/~viscomp/classes/cse167/wi24/onlinelectures.html" target="_blank" rel="noopener">Lecture list and videos</a></div>
+ </div></li><li class="item k-watch" data-id="i28" data-req="1">
+ <label class="chk"><input type="checkbox" id="c28"  aria-label="Mark done: Strang 18.06SC Lecture 18"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 18</span></div>
+  <h3>Properties of Determinants</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">The three defining properties.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Properties+of+Determinants" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i29" data-req="1">
+ <label class="chk"><input type="checkbox" id="c29"  aria-label="Mark done: Strang 18.06SC Lecture 19"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 19</span></div>
+  <h3>Determinant Formulas and Cofactors</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Cofactor expansion.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Determinant+Formulas+and+Cofactors" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i30" data-req="1">
+ <label class="chk"><input type="checkbox" id="c30"  aria-label="Mark done: Strang 18.06SC Lecture 20"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 20</span></div>
+  <h3>Cramer&#x27;s Rule, Inverse Matrix, and Volume</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Geometric meaning: area and volume.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Cramer%27s+Rule%2C+Inverse+Matrix%2C+and+Volume" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i31" data-req="1">
+ <label class="chk"><input type="checkbox" id="c31"  aria-label="Mark done: Strang 18.06SC Lecture 21"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 21</span></div>
+  <h3>Eigenvalues and Eigenvectors</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Introduction to eigenvalues.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Eigenvalues+and+Eigenvectors" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-practice" data-id="i32" data-req="1">
+ <label class="chk"><input type="checkbox" id="c32"  aria-label="Mark done: Lay (your book) Sections 2.7, 3.1, 3.2, 3.3, 5.1"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 2.7, 3.1, 3.2, 3.3, 5.1</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">2.7 first (3D and perspective), then determinants, then 5.1</p>
+  <p class="why">Perspective projection matrices, determinant properties, area and volume, eigenvectors for given eigenvalues.</p>
+  
+ </div></li></ol></section><section class="week" id="w8"><header><div class="wn">Week 8</div><div><h2>Characteristic polynomial, similarity, diagonalization</h2><p class="outline">Characteristic polynomial, algebraic and geometric multiplicity, eigenspaces, similar matrices, diagonalization.</p></div></header><ol><li class="item k-watch" data-id="i33" data-req="1">
+ <label class="chk"><input type="checkbox" id="c33"  aria-label="Mark done: Strang 18.06SC Lecture 22"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 22</span></div>
+  <h3>Diagonalization and Powers of A</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">A = PDP^-1 and computing A^k.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Diagonalization+and+Powers+of+A" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-practice" data-id="i34" data-req="1">
+ <label class="chk"><input type="checkbox" id="c34"  aria-label="Mark done: Lay (your book) Sections 5.2, 5.3"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 5.2, 5.3</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Do the true/false blocks carefully; many questions ask when a matrix is diagonalizable</p>
+  <p class="why">Characteristic equation, multiplicities, similarity, diagonalization.</p>
+  
+ </div></li><li class="item k-optional" data-id="i35" data-req="0">
+ <label class="chk"><input type="checkbox" id="c35"  aria-label="Mark done: Axler video 8B"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-optional">Optional</span><span class="src">Axler video · 8B</span></div>
+  <h3>The Characteristic Polynomial</h3>
+  <p class="how">Watch one short video</p>
+  <p class="why">Rigorous view of multiplicity.</p>
+  <div class="links"><a class="lnk" href="https://linear.axler.net/LADRvideos4e.html" target="_blank" rel="noopener">Axler video page</a></div>
+ </div></li></ol></section><section class="week" id="w9"><header><div class="wn">Week 9</div><div><h2>Linear maps and eigenvectors, recurrences, ODE systems</h2><p class="outline">Similarity transformations, eigenvectors and linear maps, linear recurrences, discrete dynamical systems, systems of ODEs via eigenvalues.</p></div></header><ol><li class="item k-watch" data-id="i36" data-req="1">
+ <label class="chk"><input type="checkbox" id="c36"  aria-label="Mark done: Strang 18.06SC Lecture 23"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 23</span></div>
+  <h3>Differential Equations and exp(At)</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Solving u&#x27; = Au by eigenvalues.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Differential+Equations+and+exp%28At%29" target="_blank" rel="noopener">Search title on YouTube</a><a class="lnk" href="https://www.ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/resources/lecture-23-differential-equations-and-exp-at" target="_blank" rel="noopener">OCW lecture page</a></div>
+ </div></li><li class="item k-optional" data-id="i37" data-req="0">
+ <label class="chk"><input type="checkbox" id="c37"  aria-label="Mark done: Strang 18.06SC Lecture 26"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-optional">Optional</span><span class="src">Strang 18.06SC · Lecture 26</span></div>
+  <h3>Complex Matrices; Fast Fourier Transform</h3>
+  <p class="how">Watch the complex-vectors part only; skip FFT</p>
+  <p class="why">Helps with complex eigenvalues in 5.5.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Complex+Matrices%3B+Fast+Fourier+Transform" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-optional" data-id="i38" data-req="0">
+ <label class="chk"><input type="checkbox" id="c38"  aria-label="Mark done: Strang 18.06SC Lecture 24"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-optional">Optional</span><span class="src">Strang 18.06SC · Lecture 24</span></div>
+  <h3>Markov Matrices; Fourier Series</h3>
+  <p class="how">Watch the Markov half now. The Fourier half belongs to week 12</p>
+  <p class="why">Markov chains appear in Lay 4.9 and as dynamical systems.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Markov+Matrices%3B+Fourier+Series" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-practice" data-id="i39" data-req="1">
+ <label class="chk"><input type="checkbox" id="c39"  aria-label="Mark done: Lay (your book) Sections 4.8, 5.4, 5.5, 5.6, 5.7"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 4.8, 5.4, 5.5, 5.6, 5.7</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Difference equations in 4.8, then dynamical systems in 5.6 and ODE systems in 5.7; do [M] exercises in Python</p>
+  <p class="why">Recurrences, complex eigenvalues, solving x&#x27; = Ax, classifying the origin.</p>
+  
+ </div></li></ol></section><section class="week" id="w10"><header><div class="wn">Week 10</div><div><h2>Long-term behavior, matrix exponential, Jordan form, orthogonality</h2><p class="outline">Attractor, repeller, saddle point, convergence and divergence, matrix exponential, Jordan forms, generalized eigenvalues, orthogonal sets, orthogonal projections.</p></div></header><ol><li class="item k-watch" data-id="i40" data-req="1">
+ <label class="chk"><input type="checkbox" id="c40"  aria-label="Mark done: Stanford EE263 Lecture 11"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Stanford EE263 · Lecture 11</span></div>
+  <h3>Solution via Laplace transform and matrix exponential</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">The matrix exponential, which Lay does not teach.</p>
+  <div class="links"><a class="lnk" href="https://see.stanford.edu/Course/EE263/70" target="_blank" rel="noopener">Lecture 11</a><a class="lnk" href="https://see.stanford.edu/Course/EE263" target="_blank" rel="noopener">Course page</a></div>
+ </div></li><li class="item k-watch" data-id="i41" data-req="1">
+ <label class="chk"><input type="checkbox" id="c41"  aria-label="Mark done: Stanford EE263 Lectures 12-13"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Stanford EE263 · Lectures 12-13</span></div>
+  <h3>Stability, diagonalization, modal form, Jordan form</h3>
+  <p class="how">Full lectures; open the course page and pick lectures 12 and 13</p>
+  <p class="why">Convergence and divergence of solutions, then Jordan form.</p>
+  <div class="links"><a class="lnk" href="https://see.stanford.edu/Course/EE263" target="_blank" rel="noopener">Course page</a></div>
+ </div></li><li class="item k-skim" data-id="i42" data-req="1">
+ <label class="chk"><input type="checkbox" id="c42"  aria-label="Mark done: Stanford EE263 Lecture 14"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-skim">Skim</span><span class="src">Stanford EE263 · Lecture 14</span></div>
+  <h3>Generalized modes, Cayley-Hamilton</h3>
+  <p class="how">Watch the generalized modes and Cayley-Hamilton parts; skip inputs and outputs</p>
+  <p class="why">Generalized eigenvalues.</p>
+  <div class="links"><a class="lnk" href="https://see.stanford.edu/Course/EE263" target="_blank" rel="noopener">Course page</a></div>
+ </div></li><li class="item k-watch" data-id="i43" data-req="1">
+ <label class="chk"><input type="checkbox" id="c43"  aria-label="Mark done: Strang 18.06SC Lecture 28"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 28</span></div>
+  <h3>Similar Matrices and Jordan Form</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Strang&#x27;s version of Jordan form.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Similar+Matrices+and+Jordan+Form" target="_blank" rel="noopener">Search title on YouTube</a><a class="lnk" href="https://www.ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/resources/lecture-28-similar-matrices-and-jordan-form" target="_blank" rel="noopener">OCW lecture page</a></div>
+ </div></li><li class="item k-watch" data-id="i44" data-req="1">
+ <label class="chk"><input type="checkbox" id="c44"  aria-label="Mark done: Axler videos 8A and 8C"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Axler videos · 8A and 8C</span></div>
+  <h3>Generalized eigenvectors, nilpotent operators, Jordan form</h3>
+  <p class="how">Four videos: Null Spaces of Powers, Generalized Eigenvectors, Nilpotent Operators, Jordan Form</p>
+  <p class="why">Rigorous second pass on Jordan form after Strang and EE263.</p>
+  <div class="links"><a class="lnk" href="https://linear.axler.net/LADRvideos4e.html" target="_blank" rel="noopener">Axler video page</a></div>
+ </div></li><li class="item k-practice" data-id="i45" data-req="1">
+ <label class="chk"><input type="checkbox" id="c45"  aria-label="Mark done: Lay (your book) Sections 5.6, 5.7"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 5.6, 5.7</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Practice classifying the origin as attractor, repeller or saddle for both discrete and continuous systems</p>
+  <p class="why">This classification is in your outline and Lay is the best source.</p>
+  
+ </div></li><li class="item k-watch" data-id="i46" data-req="1">
+ <label class="chk"><input type="checkbox" id="c46"  aria-label="Mark done: Strang 18.06SC Lecture 14"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 14</span></div>
+  <h3>Orthogonal Vectors and Subspaces</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Start of orthogonality.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Orthogonal+Vectors+and+Subspaces" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i47" data-req="1">
+ <label class="chk"><input type="checkbox" id="c47"  aria-label="Mark done: Strang 18.06SC Lecture 15"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 15</span></div>
+  <h3>Projections onto Subspaces</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Orthogonal projection.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Projections+onto+Subspaces" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-practice" data-id="i48" data-req="1">
+ <label class="chk"><input type="checkbox" id="c48"  aria-label="Mark done: Lay (your book) Sections 6.1, 6.2, 6.3"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 6.1, 6.2, 6.3</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Orthogonal sets and projections</p>
+  <p class="why">Orthogonal bases, projection onto a subspace.</p>
+  
+ </div></li></ol></section><section class="week" id="w11"><header><div class="wn">Week 11</div><div><h2>Gram-Schmidt, QR, least squares</h2><p class="outline">Orthonormal bases, orthogonal matrices, Gram-Schmidt, QR decomposition, least squares, pseudo-inverse.</p></div></header><ol><li class="item k-watch" data-id="i49" data-req="1">
+ <label class="chk"><input type="checkbox" id="c49"  aria-label="Mark done: Strang 18.06SC Lecture 16"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 16</span></div>
+  <h3>Projection Matrices and Least Squares</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Normal equations.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Projection+Matrices+and+Least+Squares" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i50" data-req="1">
+ <label class="chk"><input type="checkbox" id="c50"  aria-label="Mark done: Strang 18.06SC Lecture 17"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 17</span></div>
+  <h3>Orthogonal Matrices and Gram-Schmidt</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Q and QR.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Orthogonal+Matrices+and+Gram-Schmidt" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-practice" data-id="i51" data-req="1">
+ <label class="chk"><input type="checkbox" id="c51"  aria-label="Mark done: Lay (your book) Sections 6.4, 6.5, 6.6"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 6.4, 6.5, 6.6</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Gram-Schmidt by hand, QR, least-squares lines; do [M] exercises in Python</p>
+  <p class="why">Gram-Schmidt, QR factorization, least-squares solutions.</p>
+  
+ </div></li><li class="item k-optional" data-id="i52" data-req="0">
+ <label class="chk"><input type="checkbox" id="c52"  aria-label="Mark done: Strang 18.06SC Lecture 33"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-optional">Optional</span><span class="src">Strang 18.06SC · Lecture 33</span></div>
+  <h3>Left and Right Inverses; Pseudoinverse</h3>
+  <p class="how">Preview only. It uses SVD, so watch it properly in week 13</p>
+  <p class="why">Your outline lists pseudo-inverse here.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Left+and+Right+Inverses%3B+Pseudoinverse" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-optional" data-id="i53" data-req="0">
+ <label class="chk"><input type="checkbox" id="c53"  aria-label="Mark done: ALAFF Chapter 3"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-optional">Optional</span><span class="src">ALAFF · Chapter 3</span></div>
+  <h3>The QR decomposition</h3>
+  <p class="how">Skim the chapter overview</p>
+  <p class="why">Deeper numerical view of QR.</p>
+  <div class="links"><a class="lnk" href="https://www.cs.utexas.edu/~flame/laff/alaff/chapter03-overview.html" target="_blank" rel="noopener">QR chapter overview</a></div>
+ </div></li></ol></section><section class="week" id="w12"><header><div class="wn">Week 12</div><div><h2>Householder, inner product spaces, norms, Fourier series (Sessional II)</h2><p class="outline">Householder transformations, inner product spaces, norms, Fourier series and norms homework. Sessional II.</p></div></header><ol><li class="item k-watch" data-id="i54" data-req="1">
+ <label class="chk"><input type="checkbox" id="c54"  aria-label="Mark done: ALAFF Section 3.3.2"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">ALAFF · Section 3.3.2</span></div>
+  <h3>Householder transformation</h3>
+  <p class="how">Three short videos on one page</p>
+  <p class="why">Householder is in your outline and not in Lay or Strang.</p>
+  <div class="links"><a class="lnk" href="https://www.cs.utexas.edu/~flame/laff/alaff/chapter03-householder-transformation.html" target="_blank" rel="noopener">Page</a><a class="lnk" href="https://www.youtube.com/watch?v=6TIVIw4B5VA" target="_blank" rel="noopener">Video 1: construct one</a><a class="lnk" href="https://www.youtube.com/watch?v=wmjUHak9yHU" target="_blank" rel="noopener">Video 2: use in QR</a><a class="lnk" href="https://www.youtube.com/watch?v=iMrgPGCWZ_o" target="_blank" rel="noopener">Video 3: map x to e0</a></div>
+ </div></li><li class="item k-watch" data-id="i55" data-req="1">
+ <label class="chk"><input type="checkbox" id="c55"  aria-label="Mark done: Strang 18.06SC Lecture 24"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 24</span></div>
+  <h3>Markov Matrices; Fourier Series</h3>
+  <p class="how">Watch the Fourier-series half</p>
+  <p class="why">Fourier series as projection in function space.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Markov+Matrices%3B+Fourier+Series" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i56" data-req="1">
+ <label class="chk"><input type="checkbox" id="c56"  aria-label="Mark done: MIT 18.065 Lecture 8"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">MIT 18.065 · Lecture 8</span></div>
+  <h3>Norms of Vectors and Matrices</h3>
+  <p class="how">Full lecture; pick it from the calendar</p>
+  <p class="why">Different norms of a vector, and matrix norms.</p>
+  <div class="links"><a class="lnk" href="https://ocw.mit.edu/courses/mathematics/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/calendar" target="_blank" rel="noopener">18.065 calendar</a></div>
+ </div></li><li class="item k-practice" data-id="i57" data-req="1">
+ <label class="chk"><input type="checkbox" id="c57"  aria-label="Mark done: Lay (your book) Sections 6.7, 6.8"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 6.7, 6.8</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Inner product spaces, Cauchy-Schwarz, Fourier approximation in C[0, 2pi]</p>
+  <p class="why">Fourier series and norms homework.</p>
+  
+ </div></li><li class="item k-practice" data-id="i58" data-req="1">
+ <label class="chk"><input type="checkbox" id="c58"  aria-label="Mark done: Checkpoint Sessional II"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Checkpoint · Sessional II</span></div>
+  <h3>Revision</h3>
+  <p class="how">True/false blocks for 5.1-5.7 and 6.1-6.8, then Supplementary Exercises for chapters 5 and 6</p>
+  <p class="why">Odd answers are at the back of Lay.</p>
+  
+ </div></li></ol></section><section class="week" id="w13"><header><div class="wn">Week 13</div><div><h2>Spectral decomposition, quadratic forms, positive definite, SVD</h2><p class="outline">Orthogonal decomposition, spectral decomposition, quadratic forms, constrained optimization, positive definite matrices, SVD and bases of fundamental subspaces.</p></div></header><ol><li class="item k-watch" data-id="i59" data-req="1">
+ <label class="chk"><input type="checkbox" id="c59"  aria-label="Mark done: Strang 18.06SC Lecture 25"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 25</span></div>
+  <h3>Symmetric Matrices and Positive Definiteness</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Spectral theorem for symmetric matrices.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Symmetric+Matrices+and+Positive+Definiteness" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i60" data-req="1">
+ <label class="chk"><input type="checkbox" id="c60"  aria-label="Mark done: Strang 18.06SC Lecture 27"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 27</span></div>
+  <h3>Positive Definite Matrices and Minima</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">Quadratic forms and definiteness.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Positive+Definite+Matrices+and+Minima" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i61" data-req="1">
+ <label class="chk"><input type="checkbox" id="c61"  aria-label="Mark done: Strang 18.06SC Lecture 29"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 29</span></div>
+  <h3>Singular Value Decomposition</h3>
+  <p class="how">Full lecture</p>
+  <p class="why">SVD and the bases of the four subspaces.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Singular+Value+Decomposition" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-watch" data-id="i62" data-req="1">
+ <label class="chk"><input type="checkbox" id="c62"  aria-label="Mark done: Axler videos 7B and 7E"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Axler videos · 7B and 7E</span></div>
+  <h3>The Spectral Theorem; Singular Value Decomposition</h3>
+  <p class="how">Two videos</p>
+  <p class="why">Proof-level view of what Strang showed by example.</p>
+  <div class="links"><a class="lnk" href="https://linear.axler.net/LADRvideos4e.html" target="_blank" rel="noopener">Axler video page</a></div>
+ </div></li><li class="item k-watch" data-id="i63" data-req="1">
+ <label class="chk"><input type="checkbox" id="c63"  aria-label="Mark done: Strang 18.06SC Lecture 33"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">Strang 18.06SC · Lecture 33</span></div>
+  <h3>Left and Right Inverses; Pseudoinverse</h3>
+  <p class="how">Full lecture, now that you know SVD</p>
+  <p class="why">Pseudo-inverse via SVD.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Left+and+Right+Inverses%3B+Pseudoinverse" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-practice" data-id="i64" data-req="1">
+ <label class="chk"><input type="checkbox" id="c64"  aria-label="Mark done: Lay (your book) Sections 6.3, 7.1, 7.2, 7.3, 7.4"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 6.3, 7.1, 7.2, 7.3, 7.4</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">7.3 (constrained optimization) has no Strang lecture, so read it closely and do every exercise</p>
+  <p class="why">Orthogonal diagonalization, quadratic forms, constrained maxima, SVD, pseudoinverse.</p>
+  
+ </div></li></ol></section><section class="week" id="w14"><header><div class="wn">Week 14</div><div><h2>PCA and affine geometry</h2><p class="outline">PCA, affine combinations, affine independence, affine transformations (Lay 8.1-8.3).</p></div></header><ol><li class="item k-watch" data-id="i65" data-req="1">
+ <label class="chk"><input type="checkbox" id="c65"  aria-label="Mark done: MIT 18.065 Lecture 7"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-watch">Watch</span><span class="src">MIT 18.065 · Lecture 7</span></div>
+  <h3>Eckart-Young: The Closest Rank k Matrix to A</h3>
+  <p class="how">Full lecture. Lecture 6 (SVD) is optional after Strang L29</p>
+  <p class="why">Low-rank approximation, the idea behind PCA.</p>
+  <div class="links"><a class="lnk" href="https://ocw.mit.edu/courses/mathematics/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/calendar" target="_blank" rel="noopener">18.065 calendar</a></div>
+ </div></li><li class="item k-optional" data-id="i66" data-req="0">
+ <label class="chk"><input type="checkbox" id="c66"  aria-label="Mark done: Strang 18.06SC Lecture 31"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-optional">Optional</span><span class="src">Strang 18.06SC · Lecture 31</span></div>
+  <h3>Change of Basis; Image Compression</h3>
+  <p class="how">Rewatch the image-compression ending</p>
+  <p class="why">SVD for images.</p>
+  <div class="links"><a class="lnk" href="https://www.youtube.com/playlist?list=PL221E2BBF13BECF6C" target="_blank" rel="noopener">Your playlist</a><a class="lnk" href="https://www.youtube.com/results?search_query=MIT+18.06SC+Change+of+Basis%3B+Image+Compression" target="_blank" rel="noopener">Search title on YouTube</a></div>
+ </div></li><li class="item k-practice" data-id="i67" data-req="1">
+ <label class="chk"><input type="checkbox" id="c67"  aria-label="Mark done: Lay (your book) Sections 7.5"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 7.5</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Mean-deviation form, covariance matrix, principal components; use Python for the [M] exercises</p>
+  <p class="why">PCA questions.</p>
+  
+ </div></li><li class="item k-practice" data-id="i68" data-req="1">
+ <label class="chk"><input type="checkbox" id="c68"  aria-label="Mark done: Lay (your book) Sections 8.1, 8.2, 8.3"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 8.1, 8.2, 8.3</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Affine combinations, barycentric coordinates, affine dependence. No video exists in this plan, so do all odd exercises</p>
+  <p class="why">Not covered by any lecture here.</p>
+  
+ </div></li></ol></section><section class="week" id="w15"><header><div class="wn">Week 15</div><div><h2>Multilinear maps, tensors, tensor decomposition</h2><p class="outline">Introduction to multilinear and bilinear maps, tensors and tensor decomposition.</p></div></header><ol><li class="item k-read" data-id="i69" data-req="1">
+ <label class="chk"><input type="checkbox" id="c69"  aria-label="Mark done: Axler, Linear Algebra Done Right Chapter 9"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-read">Read</span><span class="src">Axler, Linear Algebra Done Right · Chapter 9</span></div>
+  <h3>Bilinear forms and quadratic forms (9A), multilinear forms (9B)</h3>
+  <p class="how">Read 9A and 9B. There are no videos for this chapter</p>
+  <p class="why">Formal definitions of bilinear and multilinear maps.</p>
+  <div class="links"><a class="lnk" href="https://linear.axler.net/LADR4e.pdf" target="_blank" rel="noopener">Free book (PDF)</a></div>
+ </div></li><li class="item k-read" data-id="i70" data-req="1">
+ <label class="chk"><input type="checkbox" id="c70"  aria-label="Mark done: Kolda and Bader SIAM Review 2009"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-read">Read</span><span class="src">Kolda and Bader · SIAM Review 2009</span></div>
+  <h3>Tensor Decompositions and Applications</h3>
+  <p class="how">Read the introduction and the sections on CP and Tucker decompositions. This is a graduate survey, so go slowly</p>
+  <p class="why">Standard reference for tensors and decomposition.</p>
+  <div class="links"><a class="lnk" href="https://www.kolda.net/publication/koba09" target="_blank" rel="noopener">Paper page</a></div>
+ </div></li></ol></section><section class="week" id="w16"><header><div class="wn">Week 16</div><div><h2>Affine review and final exam</h2><p class="outline">Affine combination, independence, transformation; final review.</p></div></header><ol><li class="item k-practice" data-id="i71" data-req="1">
+ <label class="chk"><input type="checkbox" id="c71"  aria-label="Mark done: Lay (your book) Sections 8.1, 8.2, 8.3"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Sections 8.1, 8.2, 8.3</span></div>
+  <h3>Read, then drill</h3>
+  <p class="how">Redo the true/false blocks and barycentric-coordinate exercises</p>
+  <p class="why">Affine geometry review.</p>
+  
+ </div></li><li class="item k-optional" data-id="i72" data-req="0">
+ <label class="chk"><input type="checkbox" id="c72"  aria-label="Mark done: Stanford EE364A Lecture 2"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-optional">Optional</span><span class="src">Stanford EE364A · Lecture 2</span></div>
+  <h3>Convex sets</h3>
+  <p class="how">Watch the affine-sets part only</p>
+  <p class="why">Advanced view of affine sets and hyperplanes.</p>
+  <div class="links"><a class="lnk" href="https://web.stanford.edu/class/ee364a/videos/video02.html" target="_blank" rel="noopener">Lecture 2 page</a></div>
+ </div></li><li class="item k-practice" data-id="i73" data-req="1">
+ <label class="chk"><input type="checkbox" id="c73"  aria-label="Mark done: MIT 18.06SC Exams"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">MIT 18.06SC · Exams</span></div>
+  <h3>Exams with solutions and final course review</h3>
+  <p class="how">Do the exams under time limits</p>
+  <p class="why">Extra exam-style practice for the 45% final.</p>
+  <div class="links"><a class="lnk" href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/resources/exams-with-solutions" target="_blank" rel="noopener">Exams with solutions</a><a class="lnk" href="https://www.ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/final-course-review" target="_blank" rel="noopener">Final course review</a></div>
+ </div></li><li class="item k-practice" data-id="i74" data-req="1">
+ <label class="chk"><input type="checkbox" id="c74"  aria-label="Mark done: Lay (your book) Chapters 1-8"><span></span></label>
+ <div class="body">
+  <div class="meta"><span class="badge b-practice">Practice</span><span class="src">Lay (your book) · Chapters 1-8</span></div>
+  <h3>Supplementary Exercises</h3>
+  <p class="how">Chapter-end true/false and proof questions for every chapter</p>
+  <p class="why">Best conceptual revision across the whole course.</p>
+  
+ </div></li></ol></section>
+<p class="foot">Lecture lengths are approximate. Strang lecture titles are the ones in your playlist, which also holds recitation and problem-solving videos. Direct video links for the Strang lectures open your playlist or a YouTube search, since the playlist has no per-lecture addresses I could verify. Lecture 24 appears twice on purpose: Markov half in week 9, Fourier half in week 12. Lectures 31 and 33 are revisited later for the same reason.</p>
+</div>
+<script>
+(function(){
+var KEY="mt1004-watch-order-v1",state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){state={}}
+var items=[].slice.call(document.querySelectorAll(".item"));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function update(){
+ var req=0,done=0;
+ items.forEach(function(li){
+  var cb=li.querySelector("input");li.classList.toggle("done",cb.checked);
+  if(li.dataset.req==="1"){req++;if(cb.checked)done++}
+ });
+ document.getElementById("ptext").textContent=done+" of "+req+" required steps done";
+ document.getElementById("pfill").style.width=(req?100*done/req:0)+"%";
+}
+items.forEach(function(li){
+ var cb=li.querySelector("input"),id=li.dataset.id;
+ if(id in state)cb.checked=state[id];
+ cb.addEventListener("change",function(){state[id]=cb.checked;save();update()});
+});
+var h=document.getElementById("hideopt");
+try{if(localStorage.getItem(KEY+"-h")==="1"){h.checked=true;document.body.classList.add("hide-opt")}}catch(e){}
+h.addEventListener("change",function(){document.body.classList.toggle("hide-opt",h.checked);try{localStorage.setItem(KEY+"-h",h.checked?"1":"0")}catch(e){}});
+update();
+})();
+</script></body></html>
